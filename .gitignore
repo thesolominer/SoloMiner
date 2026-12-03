@@ -1,0 +1,15 @@
+# Build output
+build/
+
+# Release artifacts (publish these via GitHub Releases, don't commit them)
+*.apk
+*.apk.idsig
+
+# Signing key — never commit
+signing.jks
+*.keystore
+*.jks
+
+# OS cruft
+.DS_Store
+Thumbs.db
