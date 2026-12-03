@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:layoutDirection="rtl" android:background="@drawable/widget_bg"
+    android:paddingLeft="14dp" android:paddingRight="14dp" android:paddingTop="10dp" android:paddingBottom="8dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <TextView android:id="@+id/w_status" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold"
+            android:textDirection="rtl" android:textAlignment="viewStart" android:singleLine="true" android:ellipsize="end" />
+        <TextView android:id="@+id/w_rate" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#CCFFFFFF" android:textSize="12sp" android:textDirection="ltr" android:singleLine="true" />
+    </LinearLayout>
+    <TextView android:id="@+id/w_attempts" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#FFFFFFFF" android:textSize="20sp" android:textStyle="bold"
+        android:textDirection="rtl" android:textAlignment="viewStart" android:singleLine="true" />
+    <TextView android:id="@+id/w_detail" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#CCFFFFFF" android:textSize="11sp" android:maxLines="3"
+        android:textDirection="rtl" android:textAlignment="viewStart" />
+    <ImageView android:id="@+id/w_chart" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:minHeight="28dp" android:layout_marginTop="6dp" android:scaleType="fitXY"
+        android:contentDescription="ניסיונות לפי שעה ב-24 השעות האחרונות" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layoutDirection="ltr">
+        <TextView android:id="@+id/w_axis_24h" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#99FFFFFF" android:textSize="10sp" android:text="לפני 24 שע׳" />
+        <TextView android:id="@+id/w_active" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:gravity="center" android:textColor="#CCFFFFFF" android:textSize="10sp"
+            android:textDirection="rtl" android:singleLine="true" android:ellipsize="end" />
+        <TextView android:id="@+id/w_axis_now1" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#99FFFFFF" android:textSize="10sp" android:text="עכשיו" />
+    </LinearLayout>
+    <ImageView android:id="@+id/w_rate_chart" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:minHeight="24dp" android:layout_marginTop="6dp" android:scaleType="fitXY"
+        android:contentDescription="קצב הכרייה בשעה האחרונה" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layoutDirection="ltr">
+        <TextView android:id="@+id/w_axis_1h" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#99FFFFFF" android:textSize="10sp" android:text="לפני שעה" />
+        <TextView android:id="@+id/w_rate_line" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:gravity="center" android:textColor="#CCFFFFFF" android:textSize="10sp"
+            android:textDirection="rtl" android:singleLine="true" android:ellipsize="end" />
+        <TextView android:id="@+id/w_axis_now2" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#99FFFFFF" android:textSize="10sp" android:text="עכשיו" />
+    </LinearLayout>
+    <TextView android:id="@+id/w_updated" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#80FFFFFF" android:textSize="9sp" android:textDirection="rtl" android:textAlignment="viewStart" />
+</LinearLayout>
