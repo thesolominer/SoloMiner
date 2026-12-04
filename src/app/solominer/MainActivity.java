@@ -648,13 +648,17 @@ public class MainActivity extends Activity {
             rowC(spannableStringBuilder, t3, payoutText, i);
             hdr(spannableStringBuilder, L.t("hdr_lottery"));
             big(spannableStringBuilder, L.t("metric_closest"), bits(longBitsToDouble, d2));
+            if (longBitsToDouble > 0.0d && d2 > 0.0d) {
+                muted(spannableStringBuilder, L.t("bits_hint"));
+            }
             row(spannableStringBuilder, L.t("row_attempts_total"), num(lifetime));
             row(spannableStringBuilder, L.t("row_attempts_run"), String.format(Locale.US, "%,d", Long.valueOf(Stats.hashes.get())));
             String t4 = L.t("shares_fmt", Integer.valueOf(Stats.accepted.get()), Integer.valueOf(Stats.rejected.get()));
             if (Stats.lastShareAt > 0) {
-                t4 = t4 + L.t("shares_last_fmt", span(currentTimeMillis - Stats.lastShareAt));
+                long ago = currentTimeMillis - Stats.lastShareAt;
+                t4 = t4 + (ago < 60000 ? L.t("shares_last_now") : L.t("shares_last_fmt", span(ago)));
             }
-            row(spannableStringBuilder, "Shares", t4);
+            row(spannableStringBuilder, L.t("row_shares"), t4);
             hdr(spannableStringBuilder, L.t("hdr_net_device"));
             if (Stats.powerMw > 0.0d) {
                 String format = String.format(Locale.US, "%.0f mW", Double.valueOf(Stats.powerMw));
@@ -726,7 +730,11 @@ public class MainActivity extends Activity {
         double share = payout.share() * 100.0d;
         String t = L.t("payout_amount_fmt", share > 99.995d ? "100%" : String.format(Locale.US, "%.2f%%", Double.valueOf(share)), String.format(Locale.US, "%.4f", Double.valueOf(payout.toUser / 1.0E8d)));
         String format = String.format(Locale.US, "%.0f", Double.valueOf(Stats.minShare * 100.0d));
-        return payout.meets(Stats.minShare) ? L.t("payout_verified_fmt", t, format) : L.t("payout_below_fmt", t, format);
+        if (!payout.meets(Stats.minShare)) {
+            return L.t("payout_below_fmt", t, format);
+        }
+        // at 100% the minimum adds nothing, so the line stays short
+        return share > 99.995d ? L.t("payout_verified_full_fmt", t) : L.t("payout_verified_fmt", t, format);
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
@@ -737,10 +745,10 @@ public class MainActivity extends Activity {
     /* JADX INFO: Access modifiers changed from: package-private */
     public static String bits(double d, double d2) {
         if (d <= 0.0d) {
-            return "—";
+            return "-";
         }
-        String t = L.t("bits_fmt", String.format(Locale.US, "%.1f", Double.valueOf(32.0d + (Math.log(d) / Math.log(2.0d)))));
-        return d2 > 0.0d ? t + L.t("bits_of_fmt", String.format(Locale.US, "%.1f", Double.valueOf(32.0d + (Math.log(d2) / Math.log(2.0d))))) : t;
+        String a = String.format(Locale.US, "%.1f", Double.valueOf(32.0d + (Math.log(d) / Math.log(2.0d))));
+        return d2 > 0.0d ? L.t("bits_pair_fmt", a, String.format(Locale.US, "%.1f", Double.valueOf(32.0d + (Math.log(d2) / Math.log(2.0d))))) : L.t("bits_fmt", a);
     }
 
     static String span(long j) {
@@ -752,7 +760,7 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: package-private */
     public static String num(double d) {
-        return d == 0.0d ? "—" : d >= 1.0E12d ? String.format(Locale.US, "%.2fT", Double.valueOf(d / 1.0E12d)) : d >= 1.0E9d ? String.format(Locale.US, "%.2fB", Double.valueOf(d / 1.0E9d)) : d >= 1000000.0d ? String.format(Locale.US, "%.2fM", Double.valueOf(d / 1000000.0d)) : d >= 100.0d ? String.format(Locale.US, "%,.0f", Double.valueOf(d)) : String.format(Locale.US, "%.4f", Double.valueOf(d));
+        return d == 0.0d ? "-" : d >= 1.0E12d ? String.format(Locale.US, "%.2fT", Double.valueOf(d / 1.0E12d)) : d >= 1.0E9d ? String.format(Locale.US, "%.2fB", Double.valueOf(d / 1.0E9d)) : d >= 1000000.0d ? String.format(Locale.US, "%.2fM", Double.valueOf(d / 1000000.0d)) : d >= 100.0d ? String.format(Locale.US, "%,.0f", Double.valueOf(d)) : String.format(Locale.US, "%.4f", Double.valueOf(d));
     }
 
     private void fitTop(Button button) {

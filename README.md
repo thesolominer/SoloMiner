@@ -4,6 +4,14 @@ A free, open-source **solo Bitcoin miner for Android**. It mines real Bitcoin ag
 
 > **It's a lottery.** The chance of a single phone finding a block is astronomically small, effectively zero. SoloMiner is a hobby and a free "lottery ticket," not a way to make money. Run it for fun; expect nothing.
 
+<p align="center">
+  <img src="docs/screenshots/1-main.jpg" width="200" alt="Main screen">
+  <img src="docs/screenshots/2-stats.jpg" width="200" alt="Live stats">
+  <img src="docs/screenshots/3-widget.jpg" width="200" alt="Home-screen widget">
+  <img src="docs/screenshots/4-japanese.jpg" width="200" alt="The app in Japanese">
+  <img src="docs/screenshots/5-language.jpg" width="200" alt="Choose from 19 languages">
+</p>
+
 ---
 
 ## The one thing that matters for your safety
@@ -36,7 +44,7 @@ If any app, website, or person ever asks for your private key or seed words "to 
 | `FOREGROUND_SERVICE` + `SPECIAL_USE` | Keep mining while the app is in the background |
 | `WAKE_LOCK` | Keep the CPU awake while actively mining |
 | `RECEIVE_BOOT_COMPLETED` | Resume mining after a reboot (if it was on) |
-| `POST_NOTIFICATIONS` | Show the required background notice, and alert you **only** if a block is found |
+| `POST_NOTIFICATIONS` | Show the required background notice, and alert you about new personal records and if a block is found |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Optional: let you allow uninterrupted background running |
 
 No access to contacts, location, storage, camera, microphone, or any personal data.
@@ -45,22 +53,55 @@ No access to contacts, location, storage, camera, microphone, or any personal da
 
 Not available on Google Play (Google bans on-device mining apps). Install the APK directly:
 
-1. Download `SoloMiner.apk` from the Releases page.
+1. Download the latest APK (currently `SoloMiner-4.0.apk`) from the [Releases page](https://github.com/thesolominer/SoloMiner/releases/latest).
 2. (Recommended) Verify the checksum (see **Verifying this build** below).
 3. Open the APK and allow "install from unknown sources" if prompted.
 4. On first launch, paste a **public** Bitcoin address to receive any reward.
+
+Requires Android 8.0 or newer. Runs fastest on 64-bit ARM phones with hardware SHA instructions (most phones from the last several years); other devices fall back to a slower engine.
+
+**Automatic updates:** SoloMiner isn't in an app store, so it can't update itself. To get new versions automatically, install [Obtainium](https://github.com/ImranR98/Obtainium), tap **Add App**, and paste this repository's URL. Obtainium checks the Releases page and installs updates for you.
 
 ## Build from source
 
 No Gradle. You need a JDK, `clang` + `lld`, `aapt`, `dalvik-exchange` (dx), `zipalign`, `apksigner`, and an `android.jar` (API 33+):
 
 ```sh
-git clone https://github.com/Thesolominer/SoloMiner.git
+git clone https://github.com/thesolominer/SoloMiner.git
 cd SoloMiner
 ANDROID_JAR=/path/to/android.jar ./build.sh
 ```
 
 The output is a signed `SoloMiner.apk`. The signing key is generated on first build if absent; keep your own key to publish consistent updates.
+
+## FAQ
+
+**Can I actually win?**
+Yes, the chance is real, just tiny. Every attempt (hash) is an independent lottery ticket, and the app shows your own estimate as "average time to a block". For a phone that's typically hundreds of millions of years, which means roughly a one-in-hundreds-of-millions chance per year. Every minute has the same small chance; there's no warm-up and no progress to lose.
+
+**Then why run it?**
+It's a free lottery ticket while your phone charges, and a hands-on way to see how Bitcoin mining really works: real blocks, a real pool, your own records. No hype, no promises.
+
+**Will it drain my battery or hurt my phone?**
+Mining runs at the lowest CPU priority, slows down while the screen is on, and pauses by itself when the phone gets hot, the battery is low, or power-saving mode is on. Sustained heat ages batteries over time, so we recommend **"Mine only while charging"** and a battery cutoff you're comfortable with.
+
+**Does it need my private key or seed words?**
+Never. It only uses a public address. Anyone who asks for your seed "to mine" is scamming you.
+
+**Who pays me if I find a block?**
+The pool builds the block so the reward goes straight to your address, and SoloMiner checks this before mining. If a job doesn't pay your address (or pays less than your minimum), the app refuses to mine it.
+
+**Why does "closest to winning" sometimes differ from the pool's "best difficulty"?**
+The app records the best hash your phone ever computed, and that local record resets if app data is cleared (for example, uninstalling). The pool keeps the best share it accepted from your address. To compare the two: bits = 32 + log2(difficulty).
+
+**Which pool does it use?**
+[public-pool.io](https://web.public-pool.io), an open-source solo pool with 0% fee. You can change the pool in the settings.
+
+**Why isn't it on Google Play?**
+Google doesn't allow apps that mine on the device.
+
+**iPhone?**
+No, Android only.
 
 ## Verifying this build (don't trust, verify)
 
@@ -69,15 +110,15 @@ For a crypto app, trust should come from verification, not reputation. Ways to c
 - **Read the source.** It's all here. The whole mining loop is in `src/app/solominer/`. Confirm for yourself that it only mines to the address you enter.
 - **Checksum your download.** Each release lists the APK's SHA-256. Verify it matches:
   ```sh
-  sha256sum SoloMiner-3.9.4.apk
+  sha256sum SoloMiner-4.0.apk
   ```
-  Current release (`v3.9.4`): `575bed1cc04cd4efab7337aedbb8f00f96d9f3c420c5596bd313264a7d93726d`
-- **VirusTotal**: about 70 engines plus static analysis. Verify *this* build (the link resolves to the file with the SHA-256 above; if no report exists yet, upload the APK there and it will):
-  [VirusTotal report ↗](https://www.virustotal.com/gui/file/575bed1cc04cd4efab7337aedbb8f00f96d9f3c420c5596bd313264a7d93726d)
-  This build: **0/65** detections. (Some engines *may* label mining software as `Riskware`/`Miner`/`CoinMiner`. That's a *category* label, not a sign of malware.)
+  Current release (`v4.0`): `c3f85295bea15b7e69abeeeba2f2e411d2bbc341bef58efc42f65e9bccde6cdb`
+- **VirusTotal**: 60+ antivirus engines plus static analysis. Verify *this* build (the link resolves to the file with the SHA-256 above; if no report exists yet, upload the APK there and it will):
+  [VirusTotal report ↗](https://www.virustotal.com/gui/file/c3f85295bea15b7e69abeeeba2f2e411d2bbc341bef58efc42f65e9bccde6cdb)
+  This build: **0/66** detections. (Some engines *may* label mining software as `Riskware`/`Miner`/`CoinMiner`. That's a *category* label, not a sign of malware.)
 - **Exodus Privacy**: their online reports only cover apps on Google Play or F-Droid, so there's no SoloMiner report there yet. You can scan the APK yourself with their local tool, [exodus-standalone](https://github.com/Exodus-Privacy/exodus-standalone):
   ```sh
-  docker run -v $(pwd)/SoloMiner-3.9.4.apk:/app.apk --rm -i exodusprivacy/exodus-standalone
+  docker run -v $(pwd)/SoloMiner-4.0.apk:/app.apk --rm -i exodusprivacy/exodus-standalone
   ```
   SoloMiner has **zero trackers** and **no third-party libraries at all**: every class in the APK is SoloMiner's own code (`app.solominer.*`).
 - **MobSF**: the open-source [Mobile Security Framework](https://github.com/MobSF/Mobile-Security-Framework-MobSF) produces a full static-analysis report of the APK; run it yourself.
@@ -92,7 +133,7 @@ bc1q33mvewvut6ndnmc8qw8c7y58rntwlfth35pvk4
 
 ## Responsible use
 
-SoloMiner is built to be transparent: it only ever mines in the open: a visible notification, live stats, and a public address **you** entered. It never mines silently or without consent. Please keep it that way. Don't repackage it to mine on devices without their owner's clear, informed agreement, to hide that mining is happening, or to disguise it as another app. Mining on hardware you don't own or control, without permission, is abuse. And no amount of it meaningfully threatens the Bitcoin network anyway. This is a hobby lottery; run it on your own phone, for fun.
+SoloMiner is built to be transparent. It only ever mines in the open: a visible notification, live stats, and a public address **you** entered. It never mines silently or without consent. Please keep it that way. Don't repackage it to mine on devices without their owner's clear, informed agreement, to hide that mining is happening, or to disguise it as another app. Mining on hardware you don't own or control, without permission, is abuse. And no amount of it meaningfully threatens the Bitcoin network anyway. This is a hobby lottery; run it on your own phone, for fun.
 
 ## Disclaimer
 
