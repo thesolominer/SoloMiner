@@ -127,8 +127,16 @@ For a crypto app, trust should come from verification, not reputation. Ways to c
 
 SoloMiner is free and open source. If it brought you a smile (or a block!), a Bitcoin tip is appreciated, never required.
 
+**On-chain:**
+
 ```
 bc1q33mvewvut6ndnmc8qw8c7y58rntwlfth35pvk4
+```
+
+**⚡ Lightning** (instant, tiny fees, also accepts Nostr zaps):
+
+```
+electricrefrigerator938@cake.cash
 ```
 
 ## Responsible use
