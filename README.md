@@ -21,13 +21,13 @@ A free, open-source **solo Bitcoin miner for Android**. It mines real Bitcoin ag
 **3. Check on it from your home screen.** The widget shows the current rate, total attempts and a 24-hour activity chart.
 
 <p align="center">
-  <img src="docs/screenshots/3-widget.jpg" width="260" alt="Home-screen widget">
+  <img src="docs/screenshots/3-widget.jpg" width="400" alt="Home-screen widget">
 </p>
 
 **4. Get a notification on new records.** At 35, 40 and 45 bits, then for every new bit after that.
 
 <p align="center">
-  <img src="docs/screenshots/6-notification.jpg" width="420" alt="Notification for a new personal best">
+  <img src="docs/screenshots/6-notification.png" width="420" alt="Notification for a new personal best">
 </p>
 
 **5. Use it in your language.** 19 languages, switchable inside the app.
