@@ -4,12 +4,38 @@ A free, open-source **solo Bitcoin miner for Android**. It mines real Bitcoin ag
 
 > **It's a lottery.** The chance of a single phone finding a block is astronomically small, effectively zero. SoloMiner is a hobby and a free "lottery ticket," not a way to make money. Run it for fun; expect nothing.
 
+## A quick tour
+
+**1. Enter your address and start.** Paste a public Bitcoin address, choose how many cores to use and when to stop on low battery, then tap Start.
+
 <p align="center">
-  <img src="docs/screenshots/1-main.jpg" width="200" alt="Main screen">
-  <img src="docs/screenshots/2-stats.jpg" width="200" alt="Live stats">
-  <img src="docs/screenshots/3-widget.jpg" width="200" alt="Home-screen widget">
-  <img src="docs/screenshots/4-japanese.jpg" width="200" alt="The app in Japanese">
-  <img src="docs/screenshots/5-language.jpg" width="200" alt="Choose from 19 languages">
+  <img src="docs/screenshots/1-main.jpg" width="260" alt="Main screen">
+</p>
+
+**2. Watch it work.** Live hashrate, accepted shares, how close your best attempt got to a block, and a check that the block reward pays your address.
+
+<p align="center">
+  <img src="docs/screenshots/2-stats.jpg" width="260" alt="Live stats">
+</p>
+
+**3. Check on it from your home screen.** The widget shows the current rate, total attempts and a 24-hour activity chart.
+
+<p align="center">
+  <img src="docs/screenshots/3-widget.jpg" width="260" alt="Home-screen widget">
+</p>
+
+**4. Get a notification on new records.** At 35, 40 and 45 bits, then for every new bit after that.
+
+<p align="center">
+  <img src="docs/screenshots/6-notification.jpg" width="420" alt="Notification for a new personal best">
+</p>
+
+**5. Use it in your language.** 19 languages, switchable inside the app.
+
+<p align="center">
+  <img src="docs/screenshots/4-japanese.jpg" width="220" alt="The app in Japanese">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/5-language.jpg" width="220" alt="Choose from 19 languages">
 </p>
 
 ---
