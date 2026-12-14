@@ -38,6 +38,8 @@ A free, open-source **solo Bitcoin miner for Android**. It mines real Bitcoin ag
   <img src="docs/screenshots/5-language.jpg" width="220" alt="Choose from 19 languages">
 </p>
 
+⭐ Free ways to help: star the repo so others can find it, and share your phone's hashrate in an issue.
+
 ---
 
 ## The one thing that matters for your safety
