@@ -71,7 +71,7 @@ If any app, website, or person ever asks for your private key or seed words "to 
 
 | Permission | Why |
 |---|---|
-| `INTERNET` | Connect to the mining pool (Stratum) |
+| `INTERNET` | Connect to the mining pool (Stratum over plain TCP, no TLS) |
 | `FOREGROUND_SERVICE` + `SPECIAL_USE` | Keep mining while the app is in the background |
 | `WAKE_LOCK` | Keep the CPU awake while actively mining |
 | `RECEIVE_BOOT_COMPLETED` | Resume mining after a reboot (if it was on) |
@@ -127,6 +127,9 @@ The app records the best hash your phone ever computed, and that local record re
 
 **Which pool does it use?**
 [public-pool.io](https://web.public-pool.io), an open-source solo pool with 0% fee. You can change the pool in the settings.
+
+**Is the connection to the pool encrypted?**
+No. Like most Stratum miners, SoloMiner talks to the pool over plain TCP (`stratum+tcp`), without TLS. What goes over that connection is your public address, the mining jobs and your shares, so there is no secret on it to steal. Someone on your network path could see that you are mining and to which address, and could block or tamper with the traffic. Tampering can at worst waste mining time: if a job is changed so the reward no longer pays your address, the payout check refuses to mine it.
 
 **Why isn't it on Google Play?**
 Google doesn't allow apps that mine on the device.
