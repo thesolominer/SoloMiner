@@ -7,7 +7,7 @@ ADDR=bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq
 OUT=$(mktemp -d)
 S=src/app/solominer
 javac -nowarn -encoding UTF-8 -cp "$J:$ANDROID_JAR" -d "$OUT" $S/Sha256.java $S/Job.java $S/Hasher.java \
-  $S/AddressValidator.java $S/Stats.java $S/Payout.java $S/StratumClient.java $S/MiningLoop.java $S/History.java $S/AutoTune.java $S/L.java test/*.java
+  $S/AddressValidator.java $S/Stats.java $S/Payout.java $S/StratumClient.java $S/MiningLoop.java $S/History.java $S/AutoTune.java $S/L.java $S/BestBlock.java $S/Dissector.java test/*.java
 echo "== 1. known block + address checks";      java -cp "$OUT" app.solominer.CoreTest
 echo "== 2. Java engine fuzz + benchmark";      java -cp "$OUT" app.solominer.FuzzTest
 CF="-O3 -march=armv8-a+crypto -ffreestanding -fno-stack-protector -fno-unwind-tables -fno-asynchronous-unwind-tables -nostdlib -fuse-ld=lld"
@@ -32,4 +32,5 @@ echo "== 6. protocol: a bad extranonce2 size drops the link"; java -cp "$OUT:$J"
 echo "== 6. no overlapping work (core level)"; java -cp "$OUT:$J" app.solominer.ThreadSafetyTest
 echo "== 7. thread-count autotuner"; java -cp "$OUT" app.solominer.AutoTuneTest
 echo "== 8. translations (all languages, all keys)"; java -cp "$OUT:$ANDROID_JAR" app.solominer.L10nTest
+echo "== 9. block screen + record block proof"; java -cp "$OUT:$J" app.solominer.BlockTest
 echo "ALL TESTS PASSED"

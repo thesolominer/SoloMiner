@@ -93,6 +93,7 @@ public class MinerService extends Service {
         Stats.lifetimeBase = p.getLong("lifetimeHashes", 0);
         Stats.bestEver = Double.longBitsToDouble(p.getLong("bestEver", 0));
         Stats.bestEverHash = p.getString("bestEverHash", null);
+        Stats.bestBlock = BestBlock.decode(p.getString("bestBlock", null));
         Stats.peakRate = Double.longBitsToDouble(p.getLong("peakRate", 0));
         // baseline so only levels above the existing record get pushed (no spam for ground already covered)
         int baseBits = Stats.bestEver > 0 ? (int) (32 + Math.log(Stats.bestEver) / Math.log(2)) : 0;
@@ -356,6 +357,7 @@ public class MinerService extends Service {
         SharedPreferences.Editor e = p.edit().putLong("lifetimeHashes", Stats.lifetime())
             .putLong("bestEver", Double.doubleToLongBits(Stats.bestEver))
             .putString("bestEverHash", Stats.bestEverHash)
+            .putString("bestBlock", Stats.bestBlock == null ? null : Stats.bestBlock.encode())
             .putLong("peakRate", Double.doubleToLongBits(Stats.peakRate));
         History.save(p, e);
         e.apply();

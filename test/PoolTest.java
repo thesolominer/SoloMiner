@@ -58,5 +58,16 @@ public class PoolTest {
             System.exit(1);
         }
         System.out.println("PASS block height");
+        // the block screen: every job is counted, the latest is kept (even a refused one), and the record
+        // block saved during real mining reproduces the run's best hash and commits to a reward paying the user
+        Job last = Stats.lastJob;
+        BestBlock rb = Stats.runBlock;
+        byte[] me = AddressValidator.script(a[1]);
+        boolean ok = Stats.jobs.get() >= 5 && last != null && last.prevHashDisplay.length() == 64 && Stats.newBlockAt > 0
+            && rb != null && rb.diff == Stats.bestDiff && rb.merkleMatches() && rb.paysTo(me);
+        System.out.println("block screen: jobs=" + Stats.jobs.get() + " lastJobHeight=" + (last == null ? 0 : last.height)
+            + " runBlock=" + (rb == null ? "none" : rb.hashHex()));
+        if (!ok) { System.out.println("FAIL block screen data from a live pool"); System.exit(1); }
+        System.out.println("PASS block screen data from a live pool");
     }
 }

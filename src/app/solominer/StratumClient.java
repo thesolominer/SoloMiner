@@ -82,6 +82,7 @@ final class StratumClient extends Thread {
                 if (!stopped) { Stats.status = "st_no_conn_fmt"; Stats.statusArgs = new Object[]{e.getClass().getSimpleName()}; }
             }
             job = null;
+            Stats.miningJob = null;
             synchronized (this) { out = null; }
             closeQuietly();
             if (stopped) break;
@@ -152,11 +153,25 @@ final class StratumClient extends Thread {
             JSONArray p = o.optJSONArray("params");
             if (p == null) return;
             if (method.equals("mining.notify")) {
-                JSONArray br = p.getJSONArray(4);
-                String[] branches = new String[br.length()];
-                for (int i = 0; i < branches.length; i++) branches[i] = br.getString(i);
-                Job j = new Job(p.getString(0), p.getString(1), p.getString(2), p.getString(3), branches,
-                    p.getString(5), p.getString(6), p.getString(7), extranonce1, extranonce2Size, difficulty, userScript);
+                Job j;
+                try {
+                    JSONArray br = p.getJSONArray(4);
+                    String[] branches = new String[br.length()];
+                    for (int i = 0; i < branches.length; i++) branches[i] = br.getString(i);
+                    j = new Job(p.getString(0), p.getString(1), p.getString(2), p.getString(3), branches,
+                        p.getString(5), p.getString(6), p.getString(7), extranonce1, extranonce2Size, difficulty, userScript);
+                } catch (Exception broken) {
+                    // a new job that cannot be read means the old one is probably stale: stop mining it and
+                    // wait for the next good job, instead of hashing work the pool no longer wants
+                    job = null;
+                    Stats.miningJob = null;
+                    Stats.status = "st_bad_job"; Stats.statusArgs = null;
+                    return;
+                }
+                Job prev = Stats.lastJob;
+                if (prev == null || prev.height != j.height) Stats.newBlockAt = System.currentTimeMillis();
+                Stats.lastJob = j;
+                Stats.jobs.incrementAndGet();
                 Stats.poolDiff = difficulty;
                 Stats.netDiff = j.netDiff;
                 Stats.payout = j.payout;
@@ -165,9 +180,11 @@ final class StratumClient extends Thread {
                 // the user agreed to; otherwise fail closed — do not work on a block we can't vouch for
                 if (j.payout.meets(minShare)) {
                     job = j;
+                    Stats.miningJob = j;
                     Stats.status = "st_mining"; Stats.statusArgs = null;
                 } else {
                     job = null;
+                    Stats.miningJob = null;
                     if (!j.payout.parsed) { Stats.status = "st_cant_verify"; Stats.statusArgs = null; }
                     else if (j.payout.toUser == 0) { Stats.status = "st_not_your_addr"; Stats.statusArgs = null; }
                     else {

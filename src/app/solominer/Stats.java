@@ -27,6 +27,15 @@ final class Stats {
     static volatile double bestEver;
     /** The full hash (64 hex) of the best result ever; survives restarts. */
     static volatile String bestEverHash;
+    /** The block behind the all-time record (null until a record is set with v4.1+), and the best block of this run. */
+    static volatile BestBlock bestBlock, runBlock;
+    /** The latest job from the pool (even one refused by the payout check), for the block screen. */
+    static volatile Job lastJob;
+    /** The job the threads are actually given (null when refused, broken or disconnected). */
+    static volatile Job miningJob;
+    /** Jobs received in this run, and when the block height last changed (a new block on the network). */
+    static final AtomicInteger jobs = new AtomicInteger();
+    static volatile long newBlockAt;
     /** Highest smoothed hashrate ever reached on this device (its optimal rate); survives restarts, only climbs. */
     static volatile double peakRate;
     /** Highest record-notification level already announced (5-bit steps to 45, then per whole bit), pushed once each. */
@@ -45,7 +54,7 @@ final class Stats {
 
     static void reset() {
         status = ""; statusArgs = null; pauseReason = null; hashrate = 0; bestDiff = 0; poolDiff = 0; netDiff = 0; activeThreads = 0; blockHeight = 0; powerMw = 0;
-        hashes.set(0); payout = null; lastShareAt = 0; startedAt = System.currentTimeMillis(); accepted.set(0); rejected.set(0); submitted.set(0);
+        hashes.set(0); payout = null; lastJob = null; miningJob = null; jobs.set(0); newBlockAt = 0; runBlock = null; lastShareAt = 0; startedAt = System.currentTimeMillis(); accepted.set(0); rejected.set(0); submitted.set(0);
         for (AtomicInteger c : laneThreads) c.set(0);
     }
 }

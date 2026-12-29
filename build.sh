@@ -18,7 +18,9 @@ clang --target=aarch64-linux-android26 -O3 -march=armv8-a+crypto -fPIC -ffreesta
   native/solominer.c -o build/lib/arm64-v8a/libsolominer.so
 (cd build && aapt add unaligned.apk classes.dex lib/arm64-v8a/libsolominer.so >/dev/null)
 zipalign -f 4 build/unaligned.apk build/aligned.apk
-[ -f signing.jks ] || keytool -genkeypair -keystore signing.jks -storepass "${KEYSTORE_PASS:-solominer}" -keypass "${KEYSTORE_PASS:-solominer}" \
+# the keystore password comes from the environment, never from this file: KEYSTORE_PASS=... sh build.sh
+: "${KEYSTORE_PASS:?set KEYSTORE_PASS to the signing keystore password}"
+[ -f signing.jks ] || keytool -genkeypair -keystore signing.jks -storepass:env KEYSTORE_PASS -keypass:env KEYSTORE_PASS \
   -alias key -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=SoloMiner" >/dev/null 2>&1
-apksigner sign --ks signing.jks --ks-pass pass:solominer --out SoloMiner.apk build/aligned.apk
+apksigner sign --ks signing.jks --ks-pass env:KEYSTORE_PASS --out SoloMiner.apk build/aligned.apk
 apksigner verify --verbose SoloMiner.apk | head -4

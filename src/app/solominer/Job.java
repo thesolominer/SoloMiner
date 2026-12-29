@@ -20,6 +20,11 @@ class Job {
     final Payout payout;
     /** The height of the block this job builds (read from the coinbase, BIP34), or 0 if unreadable. */
     final long height;
+    /** For the block screen: the previous block's hash as explorers show it, the raw version and bits, when it arrived. */
+    final String prevHashDisplay, versionHex, nbitsHex;
+    final long receivedAt = System.currentTimeMillis();
+    /** Readable text the pool wrote into the coinbase (its signature), or "" if there is none. */
+    final String poolTag;
 
     Job(String jobId, String prevHash, String coinb1, String coinb2, String[] branches, String version,
         String nbits, String ntime, String extranonce1, int extranonce2Size, double shareDiff, byte[] userScript) {
@@ -49,6 +54,58 @@ class Job {
         // the reward outputs do not depend on the extranonce, so any value shows where the money goes
         payout = Payout.check(coinbase(new byte[Math.max(0, extranonce2Size)]), userScript);
         height = parseHeight(this.coinb1);
+        prevHashDisplay = hex(reverse(java.util.Arrays.copyOfRange(head36, 4, 36)));
+        versionHex = version;
+        nbitsHex = nbits;
+        // the extranonces are blanked first: their bytes may happen to be printable and are not part of the tag
+        byte[] blank = new byte[this.coinb1.length + this.extranonce1.length + Math.max(0, extranonce2Size) + this.coinb2.length];
+        System.arraycopy(this.coinb1, 0, blank, 0, this.coinb1.length);
+        System.arraycopy(this.coinb2, 0, blank, blank.length - this.coinb2.length, this.coinb2.length);
+        poolTag = poolTag(blank);
+    }
+
+    /** The block's time as Unix seconds (the header's ntime field). */
+    long ntimeSeconds() { return Long.parseLong(ntimeHex, 16); }
+
+    /**
+     * How many transactions the block holds, as a range: the merkle branch count n tells it lies
+     * between 2^(n-1)+1 and 2^n (the reward transaction included). With no branches it is just 1.
+     */
+    long txMin() { return branches.length == 0 ? 1 : (1L << (branches.length - 1)) + 1; }
+    long txMax() { return branches.length == 0 ? 1 : 1L << branches.length; }
+
+    /** The new coins of a block at this height (50 BTC halved every 210,000 blocks), in satoshi. */
+    static long subsidy(long height) {
+        long halvings = height / 210000;
+        return halvings >= 64 ? 0 : 5000000000L >> halvings;
+    }
+
+    /**
+     * The readable part of the coinbase input script: after the height push, pools write a tag such
+     * as "/public-pool.io/". Keeps runs of 3+ printable ASCII characters, at most 60 characters.
+     */
+    static String poolTag(byte[] tx) {
+        try {
+            int pos = 4;
+            if (tx[4] == 0 && tx[5] == 1) pos = 6;  // witness marker and flag
+            pos += 1 + 36;                          // input count (one) and the null prevout
+            int len = tx[pos++] & 0xff;
+            if (len >= 0xfd || pos + len > tx.length) return "";
+            int start = pos, end = pos + len;
+            int push = tx[pos] & 0xff;              // skip the BIP34 height push
+            if (push >= 1 && push <= 8) start = pos + 1 + push;
+            StringBuilder out = new StringBuilder(), run = new StringBuilder();
+            for (int i = start; i <= end; i++) {
+                int c = i < end ? tx[i] & 0xff : 0;
+                if (c >= 0x20 && c < 0x7f) { run.append((char) c); continue; }
+                if (run.length() >= 3) { if (out.length() > 0) out.append(' '); out.append(run.toString().trim()); }
+                run.setLength(0);
+            }
+            String r = out.toString().trim();
+            return r.length() > 60 ? r.substring(0, 60) : r;
+        } catch (RuntimeException e) {
+            return "";
+        }
     }
 
     /**

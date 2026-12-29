@@ -60,6 +60,9 @@ If any app, website, or person ever asks for your private key or seed words "to 
 - **Payout verification**: the app reads each block template and refuses to mine unless the reward goes to your address (configurable minimum share)
 - Runs quietly in the background, survives reboot, stops itself when the device is hot, the battery is low, or in power-save mode
 - Home-screen widget: live rate, 24-hour activity chart, last-hour rate chart, attempt counters
+- **Block view**: see the exact block your phone is working on (height, reward split, where every part of the reward goes, difficulty), plus a byte-by-byte view of the header and reward transaction where you can tap any field to learn what it does
+- Your record block is saved, and one tap opens it in CyberChef with a double SHA-256 recipe so you can check the hash and count its zeros yourself
+- Light and dark look, switchable at the top of the screen
 - Peak-rate record (compare phones), "closest to a block" record, and personal-best notifications in your language
 - **19 languages**: English, Spanish, Portuguese, French, German, Italian, Polish, Turkish, Indonesian, Vietnamese, Russian, Ukrainian, Hebrew, Arabic, Persian, Hindi, Chinese, Japanese, Korean (auto-detects the phone's language, switchable in-app; the screen, widget and notifications all switch instantly; automatic RTL)
 - No ads, **no trackers**, no analytics, no accounts
@@ -81,7 +84,7 @@ No access to contacts, location, storage, camera, microphone, or any personal da
 
 Not available on Google Play (Google bans on-device mining apps). Install the APK directly:
 
-1. Download the latest APK (currently `SoloMiner-4.0.apk`) from the [Releases page](https://github.com/thesolominer/SoloMiner/releases/latest).
+1. Download the latest APK (currently `SoloMiner-4.1.apk`) from the [Releases page](https://github.com/thesolominer/SoloMiner/releases/latest).
 2. (Recommended) Verify the checksum (see **Verifying this build** below).
 3. Open the APK and allow "install from unknown sources" if prompted.
 4. On first launch, paste a **public** Bitcoin address to receive any reward.
@@ -97,10 +100,10 @@ No Gradle. You need a JDK, `clang` + `lld`, `aapt`, `dalvik-exchange` (dx), `zip
 ```sh
 git clone https://github.com/thesolominer/SoloMiner.git
 cd SoloMiner
-ANDROID_JAR=/path/to/android.jar ./build.sh
+KEYSTORE_PASS=your-own-password ANDROID_JAR=/path/to/android.jar ./build.sh
 ```
 
-The output is a signed `SoloMiner.apk`. The signing key is generated on first build if absent; keep your own key to publish consistent updates.
+The output is a signed `SoloMiner.apk`. The signing key is generated on first build if absent, protected by the password in `KEYSTORE_PASS`; keep your own key to publish consistent updates.
 
 ## FAQ
 
@@ -138,15 +141,15 @@ For a crypto app, trust should come from verification, not reputation. Ways to c
 - **Read the source.** It's all here. The whole mining loop is in `src/app/solominer/`. Confirm for yourself that it only mines to the address you enter.
 - **Checksum your download.** Each release lists the APK's SHA-256. Verify it matches:
   ```sh
-  sha256sum SoloMiner-4.0.apk
+  sha256sum SoloMiner-4.1.apk
   ```
-  Current release (`v4.0`): `c3f85295bea15b7e69abeeeba2f2e411d2bbc341bef58efc42f65e9bccde6cdb`
+  Current release (`v4.1`): `c05c9db68494a8385c88ae059e02f1b360cb4e13a27c6d6a96394ab7f47ef7fc`
 - **VirusTotal**: 60+ antivirus engines plus static analysis. Verify *this* build (the link resolves to the file with the SHA-256 above; if no report exists yet, upload the APK there and it will):
-  [VirusTotal report ↗](https://www.virustotal.com/gui/file/c3f85295bea15b7e69abeeeba2f2e411d2bbc341bef58efc42f65e9bccde6cdb)
-  This build: **0/66** detections. (Some engines *may* label mining software as `Riskware`/`Miner`/`CoinMiner`. That's a *category* label, not a sign of malware.)
+  [VirusTotal report ↗](https://www.virustotal.com/gui/file/c05c9db68494a8385c88ae059e02f1b360cb4e13a27c6d6a96394ab7f47ef7fc)
+  This build: **0/67** detections. (Some engines *may* label mining software as `Riskware`/`Miner`/`CoinMiner`. That's a *category* label, not a sign of malware.)
 - **Exodus Privacy**: their online reports only cover apps on Google Play or F-Droid, so there's no SoloMiner report there yet. You can scan the APK yourself with their local tool, [exodus-standalone](https://github.com/Exodus-Privacy/exodus-standalone):
   ```sh
-  docker run -v $(pwd)/SoloMiner-4.0.apk:/app.apk --rm -i exodusprivacy/exodus-standalone
+  docker run -v $(pwd)/SoloMiner-4.1.apk:/app.apk --rm -i exodusprivacy/exodus-standalone
   ```
   SoloMiner has **zero trackers** and **no third-party libraries at all**: every class in the APK is SoloMiner's own code (`app.solominer.*`).
 - **MobSF**: the open-source [Mobile Security Framework](https://github.com/MobSF/Mobile-Security-Framework-MobSF) produces a full static-analysis report of the APK; run it yourself.

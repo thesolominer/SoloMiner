@@ -145,14 +145,17 @@ final class MiningLoop {
         }
     }
 
-    private static void candidate(Host host, StratumClient pool, Job j, byte[] e2, int nonce, BigInteger hash) {
-        if (hash.signum() == 0) return;
-        double d = new BigDecimal(Job.DIFF1).divide(new BigDecimal(hash), 8, RoundingMode.DOWN).doubleValue();
-        if (d > Stats.bestDiff) Stats.bestDiff = d;
+    private static synchronized void record(Host host, Job j, byte[] e2, int nonce, BigInteger hash, double d) {
+        if (d > Stats.bestDiff) {
+            Stats.bestDiff = d;
+            // keep the whole block behind the run's best, so the block screen always has one to verify
+            Stats.runBlock = BestBlock.of(j, e2, nonce, d);
+        }
         if (d > Stats.bestEver) {
             Stats.bestEver = d;
             // the hash in display form (64 hex, leading zeros and all), so the record can be seen
             Stats.bestEverHash = String.format(Locale.US, "%064x", hash);
+            Stats.bestBlock = Stats.runBlock != null && Stats.runBlock.diff == d ? Stats.runBlock : BestBlock.of(j, e2, nonce, d);
             // record notifications: every 5 bits up to 45 (35, 40, 45), then every whole bit above 45 (46, 47, ...)
             // integer bits only, so no decimal-fraction spam
             int b = (int) (32 + Math.log(d) / Math.log(2));
@@ -162,9 +165,18 @@ final class MiningLoop {
                 host.onMilestone(level);
             }
         }
+    }
+
+    private static void candidate(Host host, StratumClient pool, Job j, byte[] e2, int nonce, BigInteger hash) {
+        if (hash.signum() == 0) return;
+        double d = new BigDecimal(Job.DIFF1).divide(new BigDecimal(hash), 8, RoundingMode.DOWN).doubleValue();
         boolean block = hash.compareTo(j.netTarget) <= 0;
-        // a block-level hash is always sent, whatever the pool's share difficulty happens to be
+        // a block-level hash is always sent, whatever the pool's share difficulty happens to be; it goes out
+        // first, before any record bookkeeping, so saving a record never delays a share
         if (block || hash.compareTo(j.shareTarget) <= 0) pool.submit(j, Job.hex(e2), String.format(Locale.US, "%08x", nonce));
+        // records are rare, so the cheap unsynchronized test filters almost every candidate; the lock then
+        // keeps two threads that both beat the record at the same moment from saving a mismatched pair
+        if (d > Stats.bestDiff || d > Stats.bestEver) record(host, j, e2, nonce, hash, d);
         if (block) {
             Stats.blockFound = true;
             host.onBlock();

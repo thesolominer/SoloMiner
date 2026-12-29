@@ -41,6 +41,7 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     static final String DONATE_ADDRESS = "bc1q33mvewvut6ndnmc8qw8c7y58rntwlfth35pvk4";
     static final String PROJECT_URL = "https://github.com/Thesolominer/SoloMiner";
+    static final String DONATE_LIGHTNING = "electricrefrigerator938@cake.cash";
     private EditText address;
     private TextView addressState;
     private TextView batteryLabel;
@@ -58,11 +59,41 @@ public class MainActivity extends Activity {
     private TextView threadsLabel;
     private Button toggle;
     private RadioGroup tuneGroup;
-    private static final int INK = Color.rgb(228, 230, 235);
-    private static final int MUTED = Color.rgb(140, 146, 158);
-    private static final int ACCENT = Color.rgb(240, 160, 80);
-    private static final int GOOD = Color.rgb(90, 200, 120);
-    private static final int BAD = Color.rgb(240, 110, 100);
+    // text colors of the current theme (dark by default); set by applyTheme() before any view is built
+    static int INK = Color.rgb(228, 230, 235);
+    static int MUTED = Color.rgb(140, 146, 158);
+    static int ACCENT = Color.rgb(240, 160, 80);
+    static int GOOD = Color.rgb(90, 200, 120);
+    static int BAD = Color.rgb(240, 110, 100);
+
+    /** True when the user picked the light look; the app is dark unless they switch it. */
+    static boolean isLight(SharedPreferences p) { return p.getBoolean("lightTheme", false); }
+
+    /**
+     * Applies the chosen look to a screen: call first in onCreate, before super.onCreate and before any
+     * view exists. Sets the window theme, the text colors, and dark or light system bar icons.
+     */
+    static void applyTheme(Activity a, SharedPreferences p) {
+        boolean light = isLight(p);
+        a.setTheme(light ? android.R.style.Theme_DeviceDefault_Light_NoActionBar : android.R.style.Theme_DeviceDefault_NoActionBar);
+        if (light) {
+            INK = Color.rgb(28, 30, 36); MUTED = Color.rgb(96, 102, 114); ACCENT = Color.rgb(196, 104, 16);
+            GOOD = Color.rgb(24, 132, 64); BAD = Color.rgb(196, 52, 44);
+        } else {
+            INK = Color.rgb(228, 230, 235); MUTED = Color.rgb(140, 146, 158); ACCENT = Color.rgb(240, 160, 80);
+            GOOD = Color.rgb(90, 200, 120); BAD = Color.rgb(240, 110, 100);
+        }
+    }
+
+    /** Dark icons on a light status and navigation bar (and light icons on dark). Call once the window exists. */
+    static void applyBars(Activity a, SharedPreferences p) {
+        if (Build.VERSION.SDK_INT < 30) return;
+        try {
+            int both = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            a.getWindow().getInsetsController().setSystemBarsAppearance(isLight(p) ? both : 0, both);
+        } catch (Exception ignored) { }
+    }
     private int[] tuneIds = new int[3];
     private int[] laneIds = new int[4];
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -80,8 +111,9 @@ public class MainActivity extends Activity {
 
     @Override // android.app.Activity
     protected void onCreate(Bundle bundle) {
-        super.onCreate(bundle);
         this.prefs = getSharedPreferences("miner", 0);
+        applyTheme(this, this.prefs);
+        super.onCreate(bundle);
         L.load(this.prefs);
         this.cores = Runtime.getRuntime().availableProcessors();
         int dp = dp(18);
@@ -89,7 +121,35 @@ public class MainActivity extends Activity {
         linearLayout.setOrientation(1);
         linearLayout.setPadding(dp, dp, dp, dp);
         linearLayout.setLayoutDirection(dir());
-        linearLayout.addView(text("SoloMiner " + appVersion(), 26, true));
+        // title row: the app name, then the light/dark switch with a sun on one side and a moon on the other
+        LinearLayout titleRow = new LinearLayout(this);
+        titleRow.setOrientation(0);
+        titleRow.setLayoutDirection(dir());
+        titleRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        titleRow.addView(text("SoloMiner " + appVersion(), 26, true), new LinearLayout.LayoutParams(0, -2, 1.0f));
+        TextView sun = text("☀️", 20, false);
+        TextView moon = text("🌙", 20, false);
+        android.widget.Switch themeSwitch = new android.widget.Switch(this);
+        themeSwitch.setChecked(!isLight(this.prefs));   // on = dark (the default)
+        themeSwitch.setContentDescription("☀️ / 🌙");
+        themeSwitch.setLayoutDirection(0);            // sun always left, moon always right
+        themeSwitch.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(android.widget.CompoundButton b, boolean dark) {
+                MainActivity.this.persistForm();
+                MainActivity.this.prefs.edit().putBoolean("lightTheme", !dark).apply();
+                MainActivity.this.recreate();
+            }
+        });
+        LinearLayout toggle = new LinearLayout(this);
+        toggle.setOrientation(0);
+        toggle.setLayoutDirection(0);
+        toggle.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        toggle.addView(sun);
+        toggle.addView(themeSwitch);
+        toggle.addView(moon);
+        titleRow.addView(toggle, new LinearLayout.LayoutParams(-2, -2));
+        linearLayout.addView(titleRow);
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
         linearLayout2.setLayoutDirection(dir());
@@ -245,6 +305,15 @@ public class MainActivity extends Activity {
         this.stats.setPadding(0, dp(16), 0, dp(8));
         this.stats.setLineSpacing(dp(4), 1.0f);
         linearLayout.addView(this.stats);
+        Button blockButton = new Button(this);
+        blockButton.setText("🧱 " + L.t("btn_block"));
+        blockButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                MainActivity.this.startActivity(new Intent(MainActivity.this, BlockActivity.class));
+            }
+        });
+        linearLayout.addView(blockButton);
         LinearLayout linearLayout3 = new LinearLayout(this);
         linearLayout3.setOrientation(0);
         linearLayout3.setLayoutDirection(dir());
@@ -294,6 +363,7 @@ public class MainActivity extends Activity {
         ScrollView scrollView = new ScrollView(this);
         scrollView.addView(linearLayout);
         setContentView(scrollView);
+        applyBars(this, this.prefs);
         if (Build.VERSION.SDK_INT >= 30) {
             scrollView.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() { // from class: app.solominer.MainActivity.13
                 @Override // android.view.View.OnApplyWindowInsetsListener
@@ -346,13 +416,44 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void showDonate() {
-        new AlertDialog.Builder(this).setTitle("🧡 " + L.t("hdr_donate")).setMessage(L.t("donate_body") + "\n\n" + DONATE_ADDRESS).setPositiveButton(L.t("btn_copy_donate"), new DialogInterface.OnClickListener() { // from class: app.solominer.MainActivity.15
-            @Override // android.content.DialogInterface.OnClickListener
-            public void onClick(DialogInterface dialogInterface, int i) {
-                ((ClipboardManager) MainActivity.this.getSystemService("clipboard")).setPrimaryClip(ClipData.newPlainText("bitcoin", MainActivity.DONATE_ADDRESS));
-                Toast.makeText(MainActivity.this, L.t("toast_copied"), 0).show();
+        // one block per address, each with its own copy button right under it, in reading order
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(1);
+        box.setLayoutDirection(dir());
+        int p = dp(20);
+        box.setPadding(p, dp(8), p, 0);
+        box.addView(text(L.t("donate_body"), 15, false));
+        addDonateBlock(box, "Bitcoin", DONATE_ADDRESS, L.t("btn_copy_btc"), "bitcoin");
+        addDonateBlock(box, "Lightning", DONATE_LIGHTNING, L.t("btn_copy_ln"), "lightning");
+        ScrollView sv = new ScrollView(this);
+        sv.addView(box);
+        new AlertDialog.Builder(this).setTitle("🧡 " + L.t("hdr_donate")).setView(sv)
+            .setNegativeButton(L.t("later"), (DialogInterface.OnClickListener) null).show();
+    }
+
+    private void addDonateBlock(LinearLayout box, String name, final String value, String button, final String label) {
+        TextView title = text(name, 15, true);
+        title.setPadding(0, dp(16), 0, dp(2));
+        box.addView(title);
+        TextView addr = text(value, 14, false);
+        addr.setTypeface(Typeface.MONOSPACE);
+        addr.setTextDirection(3); // an address always reads left to right
+        addr.setTextIsSelectable(true);
+        box.addView(addr);
+        Button b = new Button(this);
+        b.setText("📋 " + button);
+        b.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                copy(label, value);
             }
-        }).setNegativeButton(L.t("later"), (DialogInterface.OnClickListener) null).show();
+        });
+        box.addView(b, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    private void copy(String label, String value) {
+        ((ClipboardManager) getSystemService("clipboard")).setPrimaryClip(ClipData.newPlainText(label, value));
+        Toast.makeText(this, L.t("toast_copied"), 0).show();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -680,7 +781,7 @@ public class MainActivity extends Activity {
         this.stats.setText(spannableStringBuilder);
     }
 
-    private static void ap(SpannableStringBuilder spannableStringBuilder, String str, Object... objArr) {
+    static void ap(SpannableStringBuilder spannableStringBuilder, String str, Object... objArr) {
         int length = spannableStringBuilder.length();
         spannableStringBuilder.append((CharSequence) str);
         for (Object obj : objArr) {
@@ -688,32 +789,32 @@ public class MainActivity extends Activity {
         }
     }
 
-    private static void hdr(SpannableStringBuilder spannableStringBuilder, String str) {
+    static void hdr(SpannableStringBuilder spannableStringBuilder, String str) {
         if (spannableStringBuilder.length() > 0) {
             spannableStringBuilder.append("\n");
         }
         ap(spannableStringBuilder, str + "\n", new ForegroundColorSpan(ACCENT), new StyleSpan(1), new RelativeSizeSpan(0.8f));
     }
 
-    private static void big(SpannableStringBuilder spannableStringBuilder, String str, String str2) {
+    static void big(SpannableStringBuilder spannableStringBuilder, String str, String str2) {
         ap(spannableStringBuilder, str + "\n", new ForegroundColorSpan(MUTED), new RelativeSizeSpan(0.8f));
         ap(spannableStringBuilder, str2 + "\n", new ForegroundColorSpan(INK), new StyleSpan(1), new RelativeSizeSpan(1.4f));
     }
 
-    private static void row(SpannableStringBuilder spannableStringBuilder, String str, String str2) {
+    static void row(SpannableStringBuilder spannableStringBuilder, String str, String str2) {
         rowC(spannableStringBuilder, str, str2, INK);
     }
 
-    private static void rowC(SpannableStringBuilder spannableStringBuilder, String str, String str2, int i) {
+    static void rowC(SpannableStringBuilder spannableStringBuilder, String str, String str2, int i) {
         ap(spannableStringBuilder, str + ": ", new ForegroundColorSpan(MUTED));
         ap(spannableStringBuilder, str2 + "\n", new ForegroundColorSpan(i));
     }
 
-    private static void muted(SpannableStringBuilder spannableStringBuilder, String str) {
+    static void muted(SpannableStringBuilder spannableStringBuilder, String str) {
         ap(spannableStringBuilder, str + "\n", new ForegroundColorSpan(MUTED), new RelativeSizeSpan(0.85f));
     }
 
-    private static void mono(SpannableStringBuilder spannableStringBuilder, String str) {
+    static void mono(SpannableStringBuilder spannableStringBuilder, String str) {
         ap(spannableStringBuilder, str + "\n", new ForegroundColorSpan(MUTED), new RelativeSizeSpan(0.85f), new TypefaceSpan("monospace"));
     }
 
