@@ -30,7 +30,13 @@ A free, open-source **solo Bitcoin miner for Android**. It mines real Bitcoin ag
   <img src="docs/screenshots/6-notification.png" width="420" alt="Notification for a new personal best">
 </p>
 
-**5. Use it in your language.** 19 languages, switchable inside the app.
+**5. See the block you're mining.** The exact block your phone is working on, where every part of the reward goes, and a byte by byte view of the header and reward transaction where you can tap any field to see what it does.
+
+<p align="center">
+  <img src="docs/screenshots/7-block.png" width="560" alt="The block I'm mining, and inside the block byte by byte">
+</p>
+
+**6. Use it in your language.** 19 languages, switchable inside the app.
 
 <p align="center">
   <img src="docs/screenshots/4-japanese.jpg" width="220" alt="The app in Japanese">
