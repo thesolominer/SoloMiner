@@ -44,6 +44,8 @@ A free, open-source **solo Bitcoin miner for Android**. It mines real Bitcoin ag
   <img src="docs/screenshots/5-language.jpg" width="220" alt="Choose from 19 languages">
 </p>
 
+**Want to mine other coins too?** [SoloMiner Duo](https://github.com/thesolominer/SoloMinerDuo) is a separate sibling app that solo mines seven SHA-256 coins side by side (BTC, BCH, XEC, DGB, CHTA, WJK and FIX), one tab per coin, with the same payout check.
+
 ⭐ Free ways to help: star the repo so others can find it, and share your phone's hashrate in an issue.
 
 ---
